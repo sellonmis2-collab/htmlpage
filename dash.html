@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sellon Finserve — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d45;
+    --accent: #00d4aa;
+    --accent2: #0099ff;
+    --gold: #f5c842;
+    --danger: #ff4f6d;
+    --warn: #ff9f43;
+    --text: #e8edf5;
+    --text2: #7a8ba0;
+    --sidebar-w: 250px;
+    --header-h: 64px;
+    --radius: 14px;
+    --transition: 0.25s cubic-bezier(.4,0,.2,1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: transform var(--transition);
+  }
+  .sidebar.collapsed { transform: translateX(calc(-1 * var(--sidebar-w))); }
+  .sidebar-logo {
+    padding: 20px 22px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #0b0f1a;
+    font-family: 'Syne', sans-serif; flex-shrink: 0;
+  }
+  .logo-text { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; line-height: 1.2; }
+  .logo-text span { display: block; font-size: 10px; font-weight: 400; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; }
+
+  .sidebar-section { padding: 16px 12px 4px; font-size: 10px; font-weight: 600; color: var(--text2); letter-spacing: 1.5px; text-transform: uppercase; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; margin: 2px 8px;
+    border-radius: 10px; cursor: pointer;
+    font-size: 14px; font-weight: 500; color: var(--text2);
+    transition: all var(--transition);
+    position: relative; text-decoration: none;
+  }
+  .nav-item i { width: 18px; text-align: center; font-size: 15px; }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: linear-gradient(90deg, rgba(0,212,170,.15), rgba(0,153,255,.08)); color: var(--accent); }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: 0; top: 6px; bottom: 6px;
+    width: 3px; border-radius: 0 3px 3px 0; background: var(--accent);
+  }
+  .nav-badge {
+    margin-left: auto; background: var(--danger);
+    color: #fff; font-size: 10px; font-weight: 700;
+    padding: 1px 6px; border-radius: 20px; min-width: 18px; text-align: center;
+  }
+
+  .sidebar-user {
+    margin-top: auto; padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .user-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; color: #fff; flex-shrink: 0;
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 11px; color: var(--accent); font-weight: 500; }
+  .user-opts { color: var(--text2); cursor: pointer; font-size: 13px; }
+
+  /* ── MAIN ── */
+  .main { margin-left: var(--sidebar-w); flex: 1; min-width: 0; transition: margin var(--transition); }
+  .main.expanded { margin-left: 0; }
+
+  /* ── HEADER ── */
+  .header {
+    height: var(--header-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 24px; gap: 16px;
+    position: sticky; top: 0; z-index: 90;
+  }
+  .menu-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text2); cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-size: 15px;
+    transition: all var(--transition); flex-shrink: 0;
+  }
+  .menu-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .header-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
+  .header-breadcrumb { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 6px; }
+
+  .header-search {
+    margin-left: auto;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; display: flex; align-items: center; gap: 8px;
+    padding: 7px 14px; transition: all var(--transition);
+  }
+  .header-search:focus-within { border-color: var(--accent); }
+  .header-search i { color: var(--text2); font-size: 13px; }
+  .header-search input { background: none; border: none; outline: none; color: var(--text); font-size: 13px; font-family: inherit; width: 180px; }
+  .header-search input::placeholder { color: var(--text2); }
+
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text2); cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-size: 14px;
+    position: relative; transition: all var(--transition);
+  }
+  .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .notif-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--danger); border: 1.5px solid var(--surface);
+  }
+
+  /* ── CONTENT ── */
+  .content { padding: 24px; }
+
+  /* ── STAT CARDS ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    position: relative; overflow: hidden;
+    transition: transform var(--transition), box-shadow var(--transition);
+    animation: fadeUp .5s ease both;
+  }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+  .stat-card::after {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 100px; height: 100px; border-radius: 50%;
+    opacity: .07;
+  }
+  .stat-card.green::after { background: var(--accent); }
+  .stat-card.blue::after { background: var(--accent2); }
+  .stat-card.gold::after { background: var(--gold); }
+  .stat-card.red::after { background: var(--danger); }
+
+  .stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .stat-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .stat-card.green .stat-icon { background: rgba(0,212,170,.12); color: var(--accent); }
+  .stat-card.blue .stat-icon { background: rgba(0,153,255,.12); color: var(--accent2); }
+  .stat-card.gold .stat-icon { background: rgba(245,200,66,.12); color: var(--gold); }
+  .stat-card.red .stat-icon { background: rgba(255,79,109,.12); color: var(--danger); }
+
+  .stat-change { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 20px; }
+  .stat-change.up { background: rgba(0,212,170,.12); color: var(--accent); }
+  .stat-change.down { background: rgba(255,79,109,.12); color: var(--danger); }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .stat-label { font-size: 12px; color: var(--text2); font-weight: 500; }
+
+  /* ── CHARTS ROW ── */
+  .charts-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    animation: fadeUp .5s ease both;
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .card-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+  .card-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .card-action { font-size: 12px; color: var(--accent); cursor: pointer; font-weight: 500; }
+
+  /* bar chart */
+  .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 160px; }
+  .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .bars { display: flex; align-items: flex-end; gap: 3px; flex: 1; width: 100%; }
+  .bar {
+    flex: 1; border-radius: 4px 4px 0 0;
+    transition: opacity var(--transition);
+    cursor: pointer; position: relative;
+  }
+  .bar:hover { opacity: .8; }
+  .bar.b1 { background: linear-gradient(180deg, var(--accent), rgba(0,212,170,.3)); }
+  .bar.b2 { background: linear-gradient(180deg, var(--accent2), rgba(0,153,255,.3)); }
+  .bar-label { font-size: 10px; color: var(--text2); font-weight: 500; }
+
+  /* donut */
+  .donut-wrap { display: flex; align-items: center; gap: 20px; }
+  .donut-svg { flex-shrink: 0; }
+  .donut-legend { display: flex; flex-direction: column; gap: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-val { font-weight: 700; margin-left: auto; padding-left: 12px; }
+
+  /* ── TABLES ROW ── */
+  .tables-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th { font-size: 11px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; padding: 0 12px 12px; text-align: left; }
+  tbody td { padding: 11px 12px; font-size: 13px; border-top: 1px solid var(--border); }
+  tbody tr:hover td { background: var(--surface2); }
+
+  .badge {
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px;
+    display: inline-block; text-transform: uppercase; letter-spacing: .4px;
+  }
+  .badge.approved { background: rgba(0,212,170,.12); color: var(--accent); }
+  .badge.pending { background: rgba(245,200,66,.12); color: var(--gold); }
+  .badge.rejected { background: rgba(255,79,109,.12); color: var(--danger); }
+  .badge.disbursed { background: rgba(0,153,255,.12); color: var(--accent2); }
+  .badge.verified { background: rgba(0,212,170,.12); color: var(--accent); }
+  .badge.review { background: rgba(255,159,67,.12); color: var(--warn); }
+
+  .amount { font-family: 'Syne', sans-serif; font-weight: 700; }
+
+  /* activity */
+  .activity-list { display: flex; flex-direction: column; gap: 0; }
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0; border-top: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .activity-item:first-child { border-top: none; padding-top: 0; }
+  .act-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0;
+  }
+  .act-text { flex: 1; }
+  .act-text strong { font-weight: 600; }
+  .act-time { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .act-amount { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; margin-left: auto; flex-shrink: 0; }
+
+  /* ── BOTTOM ROW ── */
+  .bottom-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* quick actions */
+  .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quick-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; transition: all var(--transition); text-align: center;
+  }
+  .quick-btn:hover { border-color: var(--accent); background: rgba(0,212,170,.05); transform: translateY(-2px); }
+  .quick-btn i { font-size: 20px; }
+  .quick-btn span { font-size: 11px; font-weight: 600; color: var(--text2); }
+  .quick-btn.green i { color: var(--accent); }
+  .quick-btn.blue i { color: var(--accent2); }
+  .quick-btn.gold i { color: var(--gold); }
+  .quick-btn.red i { color: var(--danger); }
+
+  /* compliance */
+  .compliance-list { display: flex; flex-direction: column; gap: 12px; }
+  .compliance-item { display: flex; flex-direction: column; gap: 6px; }
+  .comp-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+  .comp-label { color: var(--text2); font-weight: 500; }
+  .comp-val { font-weight: 700; }
+  .comp-bar { height: 5px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .comp-fill { height: 100%; border-radius: 4px; transition: width 1.2s ease; }
+
+  /* top agents */
+  .agent-list { display: flex; flex-direction: column; gap: 10px; }
+  .agent-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px;
+    background: var(--surface2); border: 1px solid var(--border);
+    transition: all var(--transition);
+  }
+  .agent-item:hover { border-color: var(--accent); }
+  .agent-rank { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 800; color: var(--text2); width: 18px; text-align: center; }
+  .agent-rank.top { color: var(--gold); }
+  .agent-av {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 12px; color: #fff; flex-shrink: 0;
+  }
+  .agent-info { flex: 1; min-width: 0; }
+  .agent-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agent-deals { font-size: 11px; color: var(--text2); }
+  .agent-amt { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: var(--accent); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .stat-card:nth-child(1) { animation-delay: .05s; }
+  .stat-card:nth-child(2) { animation-delay: .1s; }
+  .stat-card:nth-child(3) { animation-delay: .15s; }
+  .stat-card:nth-child(4) { animation-delay: .2s; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1200px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-row { grid-template-columns: 1fr; }
+    .tables-row { grid-template-columns: 1fr; }
+    .bottom-row { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 240px; }
+    .sidebar { transform: translateX(calc(-1 * var(--sidebar-w))); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .bottom-row { grid-template-columns: 1fr; }
+    .charts-row { grid-template-columns: 1fr; }
+    .header-search { display: none; }
+    .overlay { display: block !important; }
+  }
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.6); z-index: 99;
+  }
+
+  /* dark/light toggle */
+  body.light {
+    --bg: #f0f4f8;
+    --surface: #ffffff;
+    --surface2: #e8edf5;
+    --border: #d0dae8;
+    --text: #0f1923;
+    --text2: #64748b;
+  }
+
+  .theme-toggle {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text2); cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-size: 14px;
+    transition: all var(--transition);
+  }
+  .theme-toggle:hover { color: var(--gold); border-color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- Overlay for mobile -->
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">SF</div>
+    <div class="logo-text">Sellon Finserve <span>Admin Portal</span></div>
+  </div>
+
+  <div class="sidebar-section">Main</div>
+  <a class="nav-item active" href="#"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+  <a class="nav-item" href="#"><i class="fa-solid fa-users"></i> Customers <span class="nav-badge">3</span></a>
+  <a class="nav-item" href="#"><i class="fa-solid fa-file-invoice-dollar"></i> Loan Applications</a>
+  <a class="nav-item" href="#"><i class="fa-solid fa-arrow-right-arrow-left"></i> Transactions</a>
+  <a class="nav-item" href="#"><i class="fa-solid fa-wallet"></i> Disbursements</a>
+
+  <div class="sidebar-section">Management</div>
+  <a class="nav-item" href="#"><i class="fa-solid fa-user-tie"></i> Agents & RM</a>
+  <a class="nav-item" href="#"><i class="fa-solid fa-id-card-clip"></i> KYC Verification <span class="nav-badge">7</span></a>
+  <a class="nav-item" href="#"><i class="fa-solid fa-shield-halved"></i> Compliance</a>
+  <a class="nav-item" href="#"><i class="fa-solid fa-bell"></i> Notifications</a>
+
+  <div class="sidebar-section">System</div>
+  <a class="nav-item" href="#"><i class="fa-solid fa-gear"></i> Settings</a>
+  <a class="nav-item" href="#"><i class="fa-solid fa-file-lines"></i> Audit Logs</a>
+  <a class="nav-item" href="#"><i class="fa-solid fa-circle-question"></i> Support</a>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">AR</div>
+    <div class="user-info">
+      <div class="user-name">Amit Rajput</div>
+      <div class="user-role">Super Admin</div>
+    </div>
+    <div class="user-opts"><i class="fa-solid fa-ellipsis-vertical"></i></div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main" id="main">
+
+  <!-- HEADER -->
+  <header class="header">
+    <button class="menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    <div>
+      <div class="header-title">Dashboard</div>
+      <div class="header-breadcrumb"><span>Home</span><i class="fa-solid fa-chevron-right" style="font-size:9px"></i><span>Overview</span></div>
+    </div>
+    <div class="header-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Search customers, loans…" />
+    </div>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Toggle theme">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <div class="icon-btn"><i class="fa-solid fa-bell"></i><span class="notif-dot"></span></div>
+      <div class="icon-btn"><i class="fa-solid fa-envelope"></i></div>
+      <div class="icon-btn" style="background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;font-weight:700;font-size:12px;">AR</div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card green">
+        <div class="stat-top">
+          <div class="stat-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+          <span class="stat-change up"><i class="fa-solid fa-arrow-trend-up"></i> +12.4%</span>
+        </div>
+        <div class="stat-value">₹4.82Cr</div>
+        <div class="stat-label">Total Disbursed This Month</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-top">
+          <div class="stat-icon"><i class="fa-solid fa-file-invoice"></i></div>
+          <span class="stat-change up"><i class="fa-solid fa-arrow-trend-up"></i> +8.1%</span>
+        </div>
+        <div class="stat-value">1,248</div>
+        <div class="stat-label">Active Loan Applications</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-top">
+          <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+          <span class="stat-change up"><i class="fa-solid fa-arrow-trend-up"></i> +5.3%</span>
+        </div>
+        <div class="stat-value">8,741</div>
+        <div class="stat-label">Total Customers</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-top">
+          <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <span class="stat-change down"><i class="fa-solid fa-arrow-trend-up"></i> +2.1%</span>
+        </div>
+        <div class="stat-value">3.2%</div>
+        <div class="stat-label">NPA Rate (Non-Performing)</div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="charts-row">
+      <!-- Bar Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Loan Disbursement Overview</div>
+            <div class="card-sub">Monthly breakdown — FY 2025–26</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block"></span>Disbursed</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent2);display:inline-block"></span>Applied</span>
+          </div>
+        </div>
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+
+      <!-- Donut Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Loan Category Split</div>
+            <div class="card-sub">By product type</div>
+          </div>
+          <span class="card-action">View all</span>
+        </div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" width="140" height="140" viewBox="0 0 140 140" id="donutSvg"></svg>
+          <div class="donut-legend" id="donutLegend"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLES ROW -->
+    <div class="tables-row">
+      <!-- Recent Applications -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Recent Loan Applications</div>
+            <div class="card-sub">Last 24 hours</div>
+          </div>
+          <span class="card-action">View all →</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Loan Type</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="loanTable"></tbody>
+        </table>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Activity Feed</div>
+            <div class="card-sub">Real-time updates</div>
+          </div>
+          <span class="card-action">Clear</span>
+        </div>
+        <div class="activity-list" id="activityList"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="bottom-row">
+
+      <!-- Quick Actions -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Quick Actions</div>
+        </div>
+        <div class="quick-grid">
+          <div class="quick-btn green"><i class="fa-solid fa-plus"></i><span>New Loan</span></div>
+          <div class="quick-btn blue"><i class="fa-solid fa-user-plus"></i><span>Add Customer</span></div>
+          <div class="quick-btn gold"><i class="fa-solid fa-file-export"></i><span>Export Report</span></div>
+          <div class="quick-btn red"><i class="fa-solid fa-id-card-clip"></i><span>KYC Review</span></div>
+          <div class="quick-btn blue"><i class="fa-solid fa-paper-plane"></i><span>Send OTP</span></div>
+          <div class="quick-btn green"><i class="fa-solid fa-money-bill-transfer"></i><span>Disburse</span></div>
+        </div>
+      </div>
+
+      <!-- Compliance Tracker -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Compliance Health</div>
+          <span class="card-action">Details</span>
+        </div>
+        <div class="compliance-list" id="complianceList"></div>
+      </div>
+
+      <!-- Top Agents -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Top Agents / RMs</div>
+          <span class="card-action">Leaderboard</span>
+        </div>
+        <div class="agent-list" id="agentList"></div>
+      </div>
+
+    </div>
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+/* ── Toggle Sidebar ── */
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const mn = document.getElementById('main');
+  const ov = document.getElementById('overlay');
+  const isMobile = window.innerWidth <= 768;
+  if (isMobile) {
+    sb.classList.toggle('open');
+    ov.style.display = sb.classList.contains('open') ? 'block' : 'none';
+  } else {
+    sb.classList.toggle('collapsed');
+    mn.classList.toggle('expanded');
+  }
+}
+
+/* ── Theme Toggle ── */
+function toggleTheme() {
+  document.body.classList.toggle('light');
+  const icon = document.querySelector('#themeBtn i');
+  icon.className = document.body.classList.contains('light')
+    ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+}
+
+/* ── Nav Active ── */
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function(e) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+/* ── Bar Chart ── */
+const months = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+const disbursed = [62, 78, 55, 90, 83, 70, 95, 88, 76, 85, 92, 100];
+const applied   = [80, 95, 70, 110, 100, 88, 115, 105, 90, 102, 110, 120];
+const maxVal = Math.max(...applied);
+
+const barChart = document.getElementById('barChart');
+months.forEach((m, i) => {
+  const h1 = Math.round((disbursed[i] / maxVal) * 140);
+  const h2 = Math.round((applied[i] / maxVal) * 140);
+  barChart.innerHTML += `
+    <div class="bar-group">
+      <div class="bars">
+        <div class="bar b1" style="height:${h1}px" title="Disbursed: ₹${disbursed[i]}L"></div>
+        <div class="bar b2" style="height:${h2}px" title="Applied: ₹${applied[i]}L"></div>
+      </div>
+      <div class="bar-label">${m}</div>
+    </div>`;
+});
+
+/* ── Donut Chart ── */
+const donutData = [
+  { label: 'Personal Loan', val: 38, color: '#00d4aa' },
+  { label: 'Home Loan',     val: 27, color: '#0099ff' },
+  { label: 'Business Loan', val: 20, color: '#f5c842' },
+  { label: 'Gold Loan',     val: 10, color: '#ff9f43' },
+  { label: 'Vehicle Loan',  val: 5,  color: '#ff4f6d' },
+];
+const cx = 70, cy = 70, r = 52, strokeW = 18;
+const circ = 2 * Math.PI * r;
+let offset = 0;
+let svgStr = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1f2d45" stroke-width="${strokeW}"/>`;
+donutData.forEach(d => {
+  const len = (d.val / 100) * circ;
+  svgStr += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.color}"
+    stroke-width="${strokeW}" stroke-dasharray="${len} ${circ - len}"
+    stroke-dashoffset="${-offset}" stroke-linecap="round"
+    transform="rotate(-90 ${cx} ${cy})" style="transition:stroke-dasharray .8s ease"/>`;
+  offset += len;
+});
+svgStr += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#e8edf5" font-size="18" font-family="Syne,sans-serif" font-weight="800">1,248</text>
+<text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="#7a8ba0" font-size="9" font-family="DM Sans,sans-serif">ACTIVE</text>`;
+document.getElementById('donutSvg').innerHTML = svgStr;
+
+const legend = document.getElementById('donutLegend');
+donutData.forEach(d => {
+  legend.innerHTML += `<div class="legend-item">
+    <div class="legend-dot" style="background:${d.color}"></div>
+    <span style="color:var(--text2)">${d.label}</span>
+    <span class="legend-val" style="color:${d.color}">${d.val}%</span>
+  </div>`;
+});
+
+/* ── Loan Table ── */
+const loans = [
+  { name: 'Priya Sharma',    type: 'Personal Loan', amt: '₹2,50,000', status: 'pending' },
+  { name: 'Rohit Deshmukh',  type: 'Home Loan',     amt: '₹45,00,000', status: 'approved' },
+  { name: 'Sunita Patil',    type: 'Business Loan', amt: '₹8,00,000', status: 'disbursed' },
+  { name: 'Vijay Kulkarni',  type: 'Gold Loan',     amt: '₹75,000',  status: 'pending' },
+  { name: 'Anjali Mehta',    type: 'Vehicle Loan',  amt: '₹5,50,000', status: 'approved' },
+  { name: 'Rakesh Joshi',    type: 'Personal Loan', amt: '₹1,20,000', status: 'rejected' },
+];
+const tBody = document.getElementById('loanTable');
+loans.forEach(l => {
+  tBody.innerHTML += `<tr>
+    <td><strong>${l.name}</strong></td>
+    <td style="color:var(--text2)">${l.type}</td>
+    <td class="amount">${l.amt}</td>
+    <td><span class="badge ${l.status}">${l.status}</span></td>
+  </tr>`;
+});
+
+/* ── Activity Feed ── */
+const activities = [
+  { icon: 'fa-user-check', color: '#00d4aa', bg: 'rgba(0,212,170,.1)', text: '<strong>Sunita Patil</strong> KYC verified', time: '2 min ago', amt: '' },
+  { icon: 'fa-file-circle-check', color: '#0099ff', bg: 'rgba(0,153,255,.1)', text: 'Loan <strong>#LN-8821</strong> approved by RM', time: '11 min ago', amt: '₹4.5L' },
+  { icon: 'fa-money-bill-wave', color: '#f5c842', bg: 'rgba(245,200,66,.1)', text: 'Disbursement to <strong>Rohit Deshmukh</strong>', time: '28 min ago', amt: '₹45L' },
+  { icon: 'fa-triangle-exclamation', color: '#ff4f6d', bg: 'rgba(255,79,109,.1)', text: 'EMI overdue — <strong>Rakesh Joshi</strong>', time: '1 hr ago', amt: '₹8,200' },
+  { icon: 'fa-user-plus', color: '#ff9f43', bg: 'rgba(255,159,67,.1)', text: 'New customer <strong>Priya Sharma</strong> registered', time: '2 hr ago', amt: '' },
+];
+const actList = document.getElementById('activityList');
+activities.forEach(a => {
+  actList.innerHTML += `<div class="activity-item">
+    <div class="act-icon" style="background:${a.bg};color:${a.color}"><i class="fa-solid ${a.icon}"></i></div>
+    <div class="act-text">
+      <div>${a.text}</div>
+      <div class="act-time">${a.time}</div>
+    </div>
+    ${a.amt ? `<div class="act-amount" style="color:var(--accent)">${a.amt}</div>` : ''}
+  </div>`;
+});
+
+/* ── Compliance ── */
+const compliance = [
+  { label: 'KYC Completion', val: 87, color: '#00d4aa' },
+  { label: 'DLT Registration', val: 100, color: '#0099ff' },
+  { label: 'RBI Reporting', val: 94, color: '#f5c842' },
+  { label: 'DPDP Compliance', val: 72, color: '#ff9f43' },
+  { label: 'AML Checks', val: 96, color: '#00d4aa' },
+];
+const compList = document.getElementById('complianceList');
+compliance.forEach(c => {
+  compList.innerHTML += `<div class="compliance-item">
+    <div class="comp-top">
+      <span class="comp-label">${c.label}</span>
+      <span class="comp-val" style="color:${c.color}">${c.val}%</span>
+    </div>
+    <div class="comp-bar">
+      <div class="comp-fill" style="width:${c.val}%;background:${c.color}"></div>
+    </div>
+  </div>`;
+});
+
+/* ── Agents ── */
+const agents = [
+  { name: 'Neha Korde',     deals: '48 loans', amt: '₹1.2Cr', color: '#f5c842' },
+  { name: 'Saurabh Wagh',   deals: '41 loans', amt: '₹98L',  color: '#0099ff' },
+  { name: 'Pallavi More',   deals: '37 loans', amt: '₹85L',  color: '#00d4aa' },
+  { name: 'Dinesh Babar',   deals: '29 loans', amt: '₹62L',  color: '#ff9f43' },
+  { name: 'Ritu Chaudhary', deals: '24 loans', amt: '₹54L',  color: '#ff4f6d' },
+];
+const agList = document.getElementById('agentList');
+agents.forEach((a, i) => {
+  agList.innerHTML += `<div class="agent-item">
+    <div class="agent-rank ${i === 0 ? 'top' : ''}">${i + 1}</div>
+    <div class="agent-av" style="background:${a.color}">${a.name.split(' ').map(w=>w[0]).join('')}</div>
+    <div class="agent-info">
+      <div class="agent-name">${a.name}</div>
+      <div class="agent-deals">${a.deals} this month</div>
+    </div>
+    <div class="agent-amt">${a.amt}</div>
+  </div>`;
+});
+</script>
+</body>
+</html>

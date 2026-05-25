@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sellon Finserv | Workspace Management Panel</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between">
+            <div>
+                <div class="p-5 border-b border-slate-800">
+                    <h1 class="text-xl font-bold tracking-wide text-indigo-400">Sellon Finserv</h1>
+                    <p class="text-xs text-gray-400">Wakad, Pune Office</p>
+                </div>
+                <nav class="p-4 space-y-2">
+                    <button onclick="switchTab('financials')" id="btn-financials" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg bg-indigo-600 text-white transition cursor-pointer">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                        <span class="font-medium">Financial Records</span>
+                    </button>
+                    <button onclick="switchTab('employees')" id="btn-employees" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+                        <i data-lucide="user-plus" class="w-5 h-5"></i>
+                        <span class="font-medium">Add Employees</span>
+                    </button>
+                    <button onclick="switchTab('customers')" id="btn-customers" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                        <span class="font-medium">Add Customers</span>
+                    </button>
+                </nav>
+            </div>
+            <div class="p-4 border-t border-slate-800 text-xs text-gray-500 text-center">
+                &copy; 2026 Sellon Finserv Pvt Ltd.
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT CONTAINER -->
+        <main class="flex-1 flex flex-col overflow-y-auto">
+            
+            <!-- HEADER BAR -->
+            <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-8 z-10 shrink-0">
+                <div class="flex items-center space-x-4">
+                    <h2 id="page-title" class="text-xl font-semibold text-gray-800">Financial Management System</h2>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm">SF</div>
+                    <span class="text-sm font-medium text-gray-700">Admin Workspace</span>
+                </div>
+            </header>
+
+            <!-- DYNAMIC CONTENT SECTIONS -->
+            <div class="p-8 flex-1">
+                
+                <!-- MODULE 1: FINANCIAL MANAGEMENT -->
+                <section id="view-financials" class="tab-view space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Financial Input Form -->
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm h-fit">
+                            <h3 class="font-semibold text-gray-800 mb-4 flex items-center gap-2"><i data-lucide="plus-circle" class="text-indigo-600 w-5 h-5"></i> Log New Transaction</h3>
+                            <form id="fin-form" onsubmit="addTransaction(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Partner Bank</label>
+                                    <input type="text" id="fin-bank" placeholder="e.g., HDFC, ICICI, SBI" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Product Type</label>
+                                    <select id="fin-product" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <option>Home Loan</option>
+                                        <option>Loan Against Property (LAP)</option>
+                                        <option>Personal Loan</option>
+                                        <option>Debt Consolidation</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Disbursed Amount (INR)</label>
+                                    <input type="number" id="fin-amount" placeholder="e.g., 5000000" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Commission Slab (%)</label>
+                                    <input type="number" step="0.01" id="fin-rate" placeholder="e.g., 1.5" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                </div>
+                                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg text-sm transition cursor-pointer">Record Transaction</button>
+                            </form>
+                        </div>
+
+                        <!-- Financial Ledger Table Display -->
+                        <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+                            <div class="px-6 py-4 border-b border-gray-200 bg-gray-50 font-semibold text-gray-800">Recorded Disbursed Transactions</div>
+                            <div class="overflow-x-auto flex-1">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-gray-100 text-gray-600 text-xs uppercase font-semibold">
+                                        <tr>
+                                            <th class="px-6 py-3">Bank Partner</th>
+                                            <th class="px-6 py-3">Product</th>
+                                            <th class="px-6 py-3">Disbursed Amount</th>
+                                            <th class="px-6 py-3">DSA Share</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="financials-table-body" class="text-sm divide-y divide-gray-200">
+                                        <tr id="fin-empty" class="text-gray-400 text-center"><td colspan="4" class="py-8">No internal financial transactions keyed in yet.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- MODULE 2: EMPLOYEE DIRECTORY -->
+                <section id="view-employees" class="tab-view hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Employee Creation Form -->
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm h-fit">
+                            <h3 class="font-semibold text-gray-800 mb-4 flex items-center gap-2"><i data-lucide="user-plus" class="text-indigo-600 w-5 h-5"></i> Onboard Employee</h3>
+                            <form id="emp-form" onsubmit="addEmployee(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Employee ID</label>
+                                    <input type="text" id="emp-id" placeholder="e.g., SF-2026-01" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Full Name</label>
+                                    <input type="text" id="emp-name" placeholder="First & Last Name" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Designation Role</label>
+                                    <input type="text" id="emp-role" placeholder="e.g., Relationship Officer" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Assigned Monthly Target (INR)</label>
+                                    <input type="number" id="emp-target" placeholder="e.g., 10000000" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                </div>
+                                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg text-sm transition cursor-pointer">Save Employee File</button>
+                            </form>
+                        </div>
+
+                        <!-- Employee Roster Table -->
+                        <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+                            <div class="px-6 py-4 border-b border-gray-200 bg-gray-50 font-semibold text-gray-800">Active Staff Profiles</div>
+                            <div class="overflow-x-auto flex-1">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-gray-100 text-gray-600 text-xs uppercase font-semibold">
+                                        <tr>
+                                            <th class="px-6 py-3">Emp ID</th>
+                                            <th class="px-6 py-3">Full Name</th>
+                                            <th class="px-6 py-3">Role</th>
+                                            <th class="px-6 py-3">Assigned Target</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="employees-table-body" class="text-sm divide-y divide-gray-200">
+                                        <tr id="emp-empty" class="text-gray-400 text-center"><td colspan="4" class="py-8">No employee entries added yet.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- MODULE 3: CUSTOMERS & LEADS -->
+                <section id="view-customers" class="tab-view hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Customer Lead Input Form -->
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm h-fit">
+                            <h3 class="font-semibold text-gray-800 mb-4 flex items-center gap-2"><i data-lucide="user-plus" class="text-indigo-600 w-5 h-5"></i> Log New Client Case</h3>
+                            <form id="cust-form" onsubmit="addCustomer(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Customer Name</label>
+                                    <input type="text" id="cust-name" placeholder="Client Name" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Loan Category</label>
+                                    <select id="cust-type" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <option>Home Loan</option>
+                                        <option>Loan Against Property</option>
+                                        <option>Personal Loan</option>
+                                        <option>Business Loan</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Amount Desired (INR)</label>
+                                    <input type="number" id="cust-amount" placeholder="e.g., 3500000" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Assigned Relationship Executive</label>
+                                    <input type="text" id="cust-agent" placeholder="Staff handling this file" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Processing Pipeline Status</label>
+                                    <select id="cust-stage" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <option>Document Collection</option>
+                                        <option>Logged into Bank Portal</option>
+                                        <option>Sanctioned</option>
+                                        <option>Fully Disbursed</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg text-sm transition cursor-pointer">Register Customer File</button>
+                            </form>
+                        </div>
+
+                        <!-- Customer Registry Log Display Table -->
+                        <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
+                            <div class="px-6 py-4 border-b border-gray-200 bg-gray-50 font-semibold text-gray-800">Active Customer Application Pipeline</div>
+                            <div class="overflow-x-auto flex-1">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-gray-100 text-gray-600 text-xs uppercase font-semibold">
+                                        <tr>
+                                            <th class="px-6 py-3">Client Name</th>
+                                            <th class="px-6 py-3">Product Portfolio</th>
+                                            <th class="px-6 py-3">Required Cap</th>
+                                            <th class="px-6 py-3">Handling RO</th>
+                                            <th class="px-6 py-3">Pipeline Lifecycle</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="customers-table-body" class="text-sm divide-y divide-gray-200">
+                                        <tr id="cust-empty" class="text-gray-400 text-center"><td colspan="5" class="py-8">No customer loan cases logged yet.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- CLIENT SIDE CONTROLLER JAVASCRIPT LAYER -->
+    <script>
+        // Init Lucide Vector UI Icons
+        lucide.createIcons();
+
+        // 1. Tab Views Navigation Switching Mechanism
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('text-gray-400', 'hover:bg-slate-800', 'hover:text-white');
+            });
+
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.add('bg-indigo-600', 'text-white');
+            activeBtn.classList.remove('text-gray-400', 'hover:bg-slate-800');
+
+            const headers = { financials: 'Financial Management System', employees: 'Employee Allocation Desk', customers: 'Customer Loan Applications' };
+            document.getElementById('page-title').innerText = headers[tabId];
+        }
+
+        // Helper function to format input values into clean Indian Currency representation strings
+        function formatINR(val) {
+            return '₹' + parseFloat(val).toLocaleString('en-IN');
+        }
+
+        // 2. Data Mutation Interceptors (Form Formatters mapping directly to UI Nodes)
+        
+        // Form Action Handler: Financial Ledger Records
+        async function addTransaction(event) {
+            event.preventDefault();
+            
+            const bank = document.getElementById('fin-bank').value;
+            const product = document.getElementById('fin-product').value;
+            const amount = document.getElementById('fin-amount').value;
+            const rate = document.getElementById('fin-rate').value;
+
+            // Remove placeholder warning row if it exists
+            const fallbackRow = document.getElementById('fin-empty');
+            if(fallbackRow) fallbackRow.remove();
+
+            // Append input dynamically into the DOM table element container
+            const table = document.getElementById('financials-table-body');
+            const row = document.createElement('tr');
+            row.className = "hover:bg-gray-50 transition";
+            row.innerHTML = `
+                <td class="px-6 py-4 font-medium text-gray-900">${bank}</td>
+                <td class="px-6 py-4">${product}</td>
+                <td class="px-6 py-4 font-semibold text-slate-700">${formatINR(amount)}</td>
+                <td class="px-6 py-4 text-indigo-600 font-medium">${rate}%</td>
+            `;
+            table.appendChild(row);
+
+            // API BACKEND SYNC CONNECTIVITY HOOK:
+            // To push this to your actual database, implement this structural block:
+            /*
+            await fetch('https://api.sellonfinserv.com/v1/financials', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ bank, product, amount, rate })
+            });
+            */
+
+            document.getElementById('fin-form').reset();
+        }
+
+        // Form Action Handler: Employee Data Input Pipeline
+        async function addEmployee(event) {
+            event.preventDefault();
+
+            const empId = document.getElementById('emp-id').value;
+            const name = document.getElementById('emp-name').value;
+            const role = document.getElementById('emp-role').value;
+            const target = document.getElementById('emp-target').value;
+
+            const fallbackRow = document.getElementById('emp-empty');
+            if(fallbackRow) fallbackRow.remove();
+
+            const table = document.getElementById('employees-table-body');
+            const row = document.createElement('tr');
+            row.className = "hover:bg-gray-50 transition";
+            row.innerHTML = `
+                <td class="px-6 py-4 font-mono text-xs text-indigo-600 font-semibold">${empId}</td>
+                <td class="px-6 py-4 font-medium text-gray-900">${name}</td>
+                <td class="px-6 py-4 text-gray-600">${role}</td>
+                <td class="px-6 py-4 font-medium text-gray-700">${formatINR(target)}</td>
+            `;
+            table.appendChild(row);
+
+            // API BACKEND SYNC CONNECTIVITY HOOK:
+            /*
+            await fetch('https://api.sellonfinserv.com/v1/employees', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ empId, name, role, target })
+            });
+            */
+
+            document.getElementById('emp-form').reset();
+        }
+
+        // Form Action Handler: Customer Cases Database Pipeline Injection
+        async function addCustomer(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('cust-name').value;
+            const type = document.getElementById('cust-type').value;
+            const amount = document.getElementById('cust-amount').value;
+            const agent = document.getElementById('cust-agent').value;
+            const stage = document.getElementById('cust-stage').value;
+
+            const fallbackRow = document.getElementById('cust-empty');
+            if(fallbackRow) fallbackRow.remove();
+
+            const table = document.getElementById('customers-table-body');
+            const row = document.createElement('tr');
+            row.className = "hover:bg-gray-50 transition";
+            row.innerHTML = `
+                <td class="px-6 py-4 font-medium text-gray-900">${name}</td>
+                <td class="px-6 py-4 text-slate-600">${type}</td>
+                <td class="px-6 py-4 font-semibold">${formatINR(amount)}</td>
+                <td class="px-6 py-4 text-gray-600">${agent}</td>
+                <td class="px-6 py-4">
+                    <span class="px-2.5 py-1 text-xs font-medium rounded border bg-indigo-50 border-indigo-200 text-indigo-700">
+                        ${stage}
+                    </span>
+                </td>
+            `;
+            table.appendChild(row);
+
+            // API BACKEND SYNC CONNECTIVITY HOOK:
+            /*
+            await fetch('https://api.sellonfinserv.com/v1/customers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, type, amount, agent, stage })
+            });
+            */
+
+            document.getElementById('cust-form').reset();
+        }
+    </script>
+</body>
+</html>
